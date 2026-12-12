@@ -27,7 +27,7 @@ class PostListView(ListView):
             'author', 'category'
         ).prefetch_related('tags').annotate(
             approved_comment_count=Count('comments', filter=Q(comments__status='approved'))
-        )
+        ).order_by('-created_at')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -216,7 +216,7 @@ class TagPostListView(ListView):
         return Post.objects.filter(
             tags__slug=self.kwargs['slug'],
             status='published'
-        ).select_related('author', 'category').prefetch_related('tags')
+        ).select_related('author', 'category').prefetch_related('tags').order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -239,7 +239,7 @@ class CategoryPostListView(ListView):
         return Post.objects.filter(
             category=self.category,
             status='published'
-        ).select_related('author', 'category').prefetch_related('tags')
+        ).select_related('author', 'category').prefetch_related('tags').order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -262,7 +262,7 @@ class UserPostListView(ListView):
         return Post.objects.filter(
             author=self.user,
             status='published'
-        ).select_related('author', 'category').prefetch_related('tags')
+        ).select_related('author', 'category').prefetch_related('tags').order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

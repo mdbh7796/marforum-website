@@ -1,18 +1,18 @@
 {% if posts %}
-<div style="padding: 16px;">
+<div style="padding: 8px;">
     {% for post in posts %}
-    <div class="search-result-item">
+    <div class="search-result-item" style="border-radius: 10px; border-bottom: none; padding: 10px;">
         <a href="{{ post.get_absolute_url }}">
-            <div style="display: flex; gap: 16px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
                 {% if post.featured_image %}
-                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 80px; height: 60px; object-fit: cover; border-radius: 8px;">
+                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 76px; height: 56px; object-fit: cover; border-radius: 10px; flex: 0 0 auto;">
                 {% else %}
-                <div style="width: 80px; height: 60px; background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-secondary)); border-radius: 8px;"></div>
+                <div style="width: 76px; height: 56px; background: var(--gradient-brand); border-radius: 10px; flex: 0 0 auto;"></div>
                 {% endif %}
-                <div>
-                    <h4 style="margin: 0 0 4px 0; color: var(--md-sys-color-on-surface); font-size: 1rem;">{{ post.title }}</h4>
-                    <p style="margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem;">{{ post.excerpt|truncatewords:15 }}</p>
-                    <span style="color: var(--md-sys-color-outline); font-size: 0.75rem;">{{ post.created_at|date:"M d, Y" }} • {{ post.author.username }}</span>
+                <div style="min-width: 0;">
+                    <h4 style="margin: 0 0 3px 0; color: var(--color-on-surface); font-family: var(--font-heading); font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.title }}</h4>
+                    <p style="margin: 0 0 3px 0; color: var(--color-on-surface-variant); font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ post.excerpt|truncatewords:12 }}</p>
+                    <span style="color: var(--color-on-surface-variant); font-size: 0.72rem;">{{ post.created_at|date:"M d, Y" }} • {{ post.author.username }}</span>
                 </div>
             </div>
         </a>
@@ -21,6 +21,6 @@
 </div>
 {% else %}
 <div style="padding: 24px; text-align: center;">
-    <p class="text-muted">No posts found for "<strong>{{ query }}</strong>"</p>
+    <p class="text-muted" style="font-size: 0.9rem;">No posts found for "<strong>{{ query }}</strong>"</p>
 </div>
 {% endif %}

@@ -16,7 +16,7 @@
         </div>
         <div class="m3-card">
             <div class="m3-card-content" style="text-align: center;">
-                <h2 style="color: #2E7D32; margin-bottom: 8px;">{{ approved_count }}</h2>
+                <h2 style="color: var(--color-success); margin-bottom: 8px;">{{ approved_count }}</h2>
                 <p class="text-muted">Approved Comments</p>
             </div>
         </div>
@@ -50,19 +50,16 @@
                 <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         {% if comment.author.profile_picture %}
-                        <img src="{{ comment.author.profile_picture.url }}" alt="{{ comment.author.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        <img src="{{ comment.author.profile_picture.url }}" alt="{{ comment.author.username }}" class="avatar" style="width: 40px; height: 40px; font-size: 1rem;">
                         {% else %}
-                        <div style="width: 40px; height: 40px; border-radius: 50%; background-color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem;">{{ comment.author.username.0|upper }}</div>
+                        <span class="avatar" style="width: 40px; height: 40px; font-size: 1rem;" aria-hidden="true">{{ comment.author.username.0|upper }}</span>
                         {% endif %}
                         <div>
                             <span style="font-weight: 600;">{{ comment.author.username }}</span>
                             <span class="text-muted" style="font-size: 0.875rem; margin-left: 8px;">{{ comment.created_at|date:"M d, Y \a\t H:i" }}</span>
                         </div>
                     </div>
-                    <span style="padding: 4px 12px; border-radius: 16px; font-size: 0.75rem; font-weight: 500; 
-                        {% if comment.status == 'pending' %}background-color: #FFF3E0; color: #E65100;
-                        {% elif comment.status == 'approved' %}background-color: #E8F5E9; color: #2E7D32;
-                        {% else %}background-color: #FFEBEE; color: #C62828;{% endif %}">
+                    <span class="badge {% if comment.status == 'pending' %}badge-pending{% elif comment.status == 'approved' %}badge-approved{% else %}badge-rejected{% endif %}">
                         {{ comment.get_status_display }}
                     </span>
                 </div>
@@ -80,7 +77,7 @@
                         {% if comment.status != 'approved' %}
                         <form method="post" action="{% url 'blog:toggle_comment_approval' comment.pk %}" style="display: inline;">
                             {% csrf_token %}
-                            <button type="submit" class="m3-button m3-button-filled" style="padding: 8px 16px; background-color: #2E7D32;">
+                            <button type="submit" class="m3-button m3-button-success m3-button-sm">
                                 Approve
                             </button>
                         </form>
@@ -108,23 +105,23 @@
     
     <!-- Pagination -->
     {% if page_obj.has_other_pages %}
-    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 32px;">
+    <nav class="pagination" aria-label="Pagination">
         {% if page_obj.has_previous %}
-        <a href="?status={{ current_filter }}&page={{ page_obj.previous_page_number }}" class="m3-button m3-button-outlined">Previous</a>
+        <a href="?status={{ current_filter }}&page={{ page_obj.previous_page_number }}" class="m3-button m3-button-outlined m3-button-sm">Previous</a>
         {% endif %}
         
         {% for num in page_obj.paginator.page_range %}
             {% if page_obj.number == num %}
-            <span class="m3-button m3-button-filled">{{ num }}</span>
+            <span class="m3-button m3-button-sm page-current" aria-current="page">{{ num }}</span>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-            <a href="?status={{ current_filter }}&page={{ num }}" class="m3-button m3-button-outlined">{{ num }}</a>
+            <a href="?status={{ current_filter }}&page={{ num }}" class="m3-button m3-button-outlined m3-button-sm">{{ num }}</a>
             {% endif %}
         {% endfor %}
         
         {% if page_obj.has_next %}
-        <a href="?status={{ current_filter }}&page={{ page_obj.next_page_number }}" class="m3-button m3-button-outlined">Next</a>
+        <a href="?status={{ current_filter }}&page={{ page_obj.next_page_number }}" class="m3-button m3-button-outlined m3-button-sm">Next</a>
         {% endif %}
-    </div>
+    </nav>
     {% endif %}
     
     {% else %}

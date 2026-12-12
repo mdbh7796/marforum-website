@@ -4,8 +4,13 @@
 
 {% block content %}
 <div class="container">
-    <div style="max-width: 800px; margin: 0 auto;">
-        <h1 class="mb-3">{{ page_title|default:'Create New Post' }}</h1>
+    <div style="max-width: 820px; margin: 0 auto;">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Share your voice</span>
+                <h1 class="mt-1" style="font-size: clamp(1.9rem, 4vw, 2.6rem);">{{ page_title|default:'Create New Post' }}</h1>
+            </div>
+        </div>
         
         <form method="post" enctype="multipart/form-data" class="m3-card">
             <div class="m3-card-content">

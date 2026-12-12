@@ -1,30 +1,103 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Blog Directory - Home{% endblock %}
+{% block title %}MARForum — Where Morocco talks{% endblock %}
 
 {% block content %}
 <div class="container">
+    <!-- Hero -->
+    <section class="hero reveal">
+        <div class="hero-copy">
+            {% if category %}
+            <span class="eyebrow">Category</span>
+            <h1>{{ category.name }}</h1>
+            <p class="hero-lead">{{ category.description|default:"Explore every discussion filed under this category." }}</p>
+            {% elif tag %}
+            <span class="eyebrow">Topic</span>
+            <h1>Posts tagged <span class="gradient-text">{{ tag.name }}</span></h1>
+            <p class="hero-lead">Every conversation on MARForum that touches this topic, gathered in one place.</p>
+            {% elif profile_user %}
+            <span class="eyebrow">Community member</span>
+            <h1>{{ profile_user.get_full_name|default:profile_user.username }}'s posts</h1>
+            <p class="hero-lead">Browse the discussions started by {{ profile_user.username }}.</p>
+            {% else %}
+            <span class="eyebrow">Morocco's community hub</span>
+            <h1>Where Morocco <span class="gradient-text">talks</span>, shares &amp; connects.</h1>
+            <p class="hero-lead">Ask questions, share ideas, and meet people from across Morocco. A welcoming space for curious minds and good conversation.</p>
+            {% endif %}
+
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                    {% if user.is_author_role %}
+                    <a href="{% url 'blog:post_create' %}" class="m3-button m3-button-filled">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Start a discussion
+                    </a>
+                    {% endif %}
+                    <a href="#latest" class="m3-button m3-button-outlined">Explore posts</a>
+                {% else %}
+                    <a href="{% url 'account_signup' %}" class="m3-button m3-button-filled">Join the community</a>
+                    <a href="{% url 'account_login' %}" class="m3-button m3-button-outlined">Sign in</a>
+                {% endif %}
+            </div>
+
+            <div class="hero-stats">
+                <span><strong>{{ page_obj.paginator.count }}</strong> post{{ page_obj.paginator.count|pluralize }}</span>
+                {% if categories %}<span><strong>{{ categories|length }}</strong> categor{{ categories|length|pluralize:"y,ies" }}</span>{% endif %}
+                {% if popular_tags %}<span><strong>{{ popular_tags|length }}</strong> topic{{ popular_tags|length|pluralize }}</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <span class="orb orb-a"></span>
+            <span class="orb orb-b"></span>
+            <div class="glass-tile tile-a">
+                <span class="tile-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4H5.6L3 22.5V11.5a8.5 8.5 0 0 1 8.5-8.5h1a8.5 8.5 0 0 1 8.5 8.5Z"/></svg>
+                </span>
+                Ask anything
+            </div>
+            <div class="glass-tile tile-b">
+                <span class="tile-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+                </span>
+                Share ideas
+            </div>
+            <div class="glass-tile tile-c">
+                <span class="tile-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                Find your people
+            </div>
+        </div>
+    </section>
+
     <!-- Featured Posts -->
     {% if featured_posts %}
-    <section class="featured-section mb-4">
-        <h2 class="mb-3" style="font-weight: 800; font-size: 2.5rem;">Featured Posts</h2>
-        <div class="featured-carousel" style="display: flex; gap: 24px; overflow-x: auto; padding-bottom: 24px; scroll-snap-type: x mandatory;">
+    <section class="featured-section reveal">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Hand-picked</span>
+                <h2 class="mt-1">Featured posts</h2>
+            </div>
+        </div>
+
+        <div class="featured-carousel">
             {% for post in featured_posts %}
-            <a href="{{ post.get_absolute_url }}" style="text-decoration: none; flex: 0 0 80%; max-width: 600px; scroll-snap-align: start;">
-                <div class="m3-card featured-card" style="height: 320px; position: relative; overflow: hidden; border-radius: 28px;">
+            <a href="{{ post.get_absolute_url }}" class="featured-link">
+                <div class="m3-card featured-card">
                     {% if post.featured_image %}
-                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1; transition: transform 0.5s ease;" class="card-img-zoom">
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="card-img-zoom" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
                     {% else %}
-                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary-container)); position: absolute; top: 0; left: 0; z-index: 1;"></div>
+                    <div style="position:absolute; inset:0; background: var(--gradient-brand);"></div>
                     {% endif %}
-                    
-                    <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 32px 32px; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 100%); z-index: 2; color: white;">
+
+                    <div class="featured-overlay">
                         {% if post.category %}
-                        <span class="tag" style="background: rgba(255,255,255,0.2); color: white; backdrop-filter: blur(8px); margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.3);">{{ post.category.name }}</span>
+                        <span class="media-chip" style="position:static; align-self:flex-start; margin-bottom:12px;">{{ post.category.name }}</span>
                         {% endif %}
-                        <h3 style="font-size: 1.75rem; font-weight: 700; margin-bottom: 12px; line-height: 1.2; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">{{ post.title }}</h3>
-                        <p style="font-size: 1rem; opacity: 0.9; margin-bottom: 0; line-height: 1.5; max-width: 500px;">{{ post.excerpt|truncatewords:15 }}</p>
+                        <h3>{{ post.title }}</h3>
+                        <p>{{ post.excerpt|truncatewords:16 }}</p>
                     </div>
                 </div>
             </a>
@@ -32,185 +105,141 @@
         </div>
     </section>
     {% endif %}
-    
-    <div class="layout-grid">
+
+    <div class="layout-grid" id="latest">
         <!-- Main Content -->
         <div class="main-content">
-            <h2 class="mb-4" style="font-weight: 800; font-size: 2.5rem;">Latest Posts</h2>
-            
+            <div class="section-head">
+                <h2>{% if category %}Discussions in {{ category.name }}{% elif tag %}Tagged “{{ tag.name }}”{% elif profile_user %}Posts by {{ profile_user.username }}{% else %}Latest discussions{% endif %}</h2>
+                {% if user.is_authenticated and user.is_author_role %}
+                <a href="{% url 'blog:post_create' %}" class="m3-button m3-button-tonal m3-button-sm">New post</a>
+                {% endif %}
+            </div>
+
             {% if posts %}
             <div class="post-grid">
                 {% for post in posts %}
-                <article class="m3-card post-card" style="display: flex; flex-direction: column; border-radius: 16px;">
-                    <a href="{{ post.get_absolute_url }}" style="text-decoration: none; color: inherit; display: contents;">
-                        <div style="position: relative; overflow: hidden; height: 160px; border-radius: 16px 16px 0 0;">
+                <article class="m3-card post-card reveal">
+                    <a href="{{ post.get_absolute_url }}" class="card-link">
+                        <div class="post-media">
                             {% if post.featured_image %}
-                            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="card-img-zoom" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;">
+                            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="card-img-zoom">
                             {% else %}
-                            <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-secondary));"></div>
+                            <span class="post-media-fallback"></span>
                             {% endif %}
-                            
                             {% if post.category %}
-                            <span class="tag" style="position: absolute; top: 12px; left: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-weight: 600; font-size: 0.75rem; padding: 2px 8px;">{{ post.category.name }}</span>
+                            <span class="media-chip">{{ post.category.name }}</span>
                             {% endif %}
                         </div>
-                        
-                        <div class="m3-card-content" style="flex: 1; display: flex; flex-direction: column; padding: 16px;">
-                            <h3 style="font-size: 1.15rem; font-weight: 700; line-height: 1.3; margin-bottom: 8px; transition: color 0.2s ease;" class="post-title">{{ post.title }}</h3>
-                            <p class="text-muted" style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; flex: 1;">{{ post.excerpt|truncatewords:15 }}</p>
-                            
-                            <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); margin-top: auto;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
+
+                        <div class="m3-card-content">
+                            <h3 class="post-title">{{ post.title }}</h3>
+                            <p class="post-excerpt">{{ post.excerpt|truncatewords:15 }}</p>
+
+                            <div class="post-meta">
+                                <div class="author-chip">
                                     {% if post.author.profile_picture %}
-                                    <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" class="avatar">
                                     {% else %}
-                                    <div style="width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-primary-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.8rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">{{ post.author.username.0|upper }}</div>
+                                    <span class="avatar" aria-hidden="true">{{ post.author.username.0|upper }}</span>
                                     {% endif %}
-                                    <div>
-                                        <div style="font-weight: 600; font-size: 0.85rem; color: var(--md-sys-color-on-surface); line-height: 1;">{{ post.author.username }}</div>
-                                        <div class="text-muted" style="font-size: 0.75rem;">{{ post.created_at|date:"M d, Y" }}</div>
+                                    <div style="min-width: 0;">
+                                        <div class="author-name">{{ post.author.username }}</div>
+                                        <div class="author-date">{{ post.created_at|date:"M d, Y" }}</div>
                                     </div>
                                 </div>
-                                
-                                <div class="text-muted" style="display: flex; gap: 12px; font-size: 0.8rem; font-weight: 500;">
-                                    <span style="display: flex; align-items: center; gap: 4px;">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> 
-                                        {{ post.comment_count }}
-                                    </span>
-                                </div>
+
+                                <span class="meta-pill">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                    {{ post.comment_count }}
+                                </span>
                             </div>
                         </div>
                     </a>
                 </article>
                 {% endfor %}
             </div>
-            
+
             <!-- Pagination -->
             {% if page_obj.has_other_pages %}
-            <div style="display: flex; justify-content: center; gap: 12px; margin-top: 56px;">
+            <nav class="pagination" aria-label="Pagination">
                 {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="m3-button m3-button-outlined" style="border-radius: 12px;">Previous</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="m3-button m3-button-outlined m3-button-sm">Previous</a>
                 {% endif %}
-                
+
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
-                    <span class="m3-button m3-button-filled" style="border-radius: 12px; min-width: 48px; padding: 12px 0;">{{ num }}</span>
+                    <span class="m3-button m3-button-sm page-current" aria-current="page">{{ num }}</span>
                     {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                    <a href="?page={{ num }}" class="m3-button m3-button-outlined" style="border-radius: 12px; min-width: 48px; border-color: transparent; background: var(--md-sys-color-surface); box-shadow: var(--md-sys-elevation-1);">{{ num }}</a>
+                    <a href="?page={{ num }}" class="m3-button m3-button-outlined m3-button-sm">{{ num }}</a>
                     {% endif %}
                 {% endfor %}
-                
+
                 {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="m3-button m3-button-outlined" style="border-radius: 12px;">Next</a>
+                <a href="?page={{ page_obj.next_page_number }}" class="m3-button m3-button-outlined m3-button-sm">Next</a>
                 {% endif %}
-            </div>
+            </nav>
             {% endif %}
-            
+
             {% else %}
-            <div class="m3-card" style="padding: 64px 24px; text-align: center; border-radius: 32px;">
-                <h3 class="text-muted" style="font-size: 1.5rem; font-weight: 600;">No posts yet</h3>
-                <p class="text-muted mt-2" style="font-size: 1.1rem;">Be the first to create a post!</p>
+            <div class="m3-card empty-state">
+                <svg class="muted-icon" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4H5.6L3 22.5V11.5a8.5 8.5 0 0 1 8.5-8.5h1a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M8 11h8M8 8h5"/></svg>
+                <h3 class="mt-2">No posts yet</h3>
+                <p class="text-muted">Be the first to start a conversation in the community.</p>
                 {% if user.is_authenticated and user.is_author_role %}
-                <a href="{% url 'blog:post_create' %}" class="m3-button m3-button-filled mt-4" style="font-size: 1.1rem; padding: 14px 32px; border-radius: 100px;">Create Post</a>
+                <a href="{% url 'blog:post_create' %}" class="m3-button m3-button-filled mt-3">Create the first post</a>
                 {% endif %}
             </div>
             {% endif %}
         </div>
-        
+
         <!-- Sidebar -->
-        <aside class="sidebar" style="margin-top: 5px;">
-            <!-- Categories -->
-            <div class="m3-card mb-4" style="border-radius: 24px;">
-                <div class="m3-card-content" style="padding: 32px 24px;">
-                    <h3 style="margin-bottom: 20px; font-weight: 700; font-size: 1.4rem;">Categories</h3>
+        <aside class="sidebar">
+            <div class="m3-card">
+                <div class="m3-card-content">
+                    <h3>Browse categories</h3>
                     {% if categories %}
-                    <ul style="list-style: none; padding: 0;">
+                    <ul class="category-list">
                         {% for category in categories %}
-                        <li style="margin-bottom: 12px;">
-                            <a href="{% url 'blog:category_posts' category.slug %}" class="category-link" style="color: var(--md-sys-color-on-surface); text-decoration: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 16px; transition: all 0.2s ease; font-weight: 500;">
+                        <li>
+                            <a href="{% url 'blog:category_posts' category.slug %}" class="category-link">
                                 {{ category.name }}
-                                <span style="background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); padding: 4px 12px; border-radius: 100px; font-size: 0.85rem; font-weight: 700;">{{ category.post_count }}</span>
+                                <span class="count-badge">{{ category.post_count }}</span>
                             </a>
                         </li>
                         {% endfor %}
                     </ul>
                     {% else %}
-                    <p class="text-muted">No categories yet</p>
+                    <p class="text-muted">No categories yet.</p>
                     {% endif %}
                 </div>
             </div>
-            
-            <!-- Popular Tags -->
-            <div class="m3-card" style="border-radius: 24px;">
-                <div class="m3-card-content" style="padding: 32px 24px;">
-                    <h3 style="margin-bottom: 20px; font-weight: 700; font-size: 1.4rem;">Popular Tags</h3>
+
+            <div class="m3-card">
+                <div class="m3-card-content">
+                    <h3>Popular tags</h3>
                     {% if popular_tags %}
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <div class="tag-list">
                         {% for tag in popular_tags %}
-                        <a href="{% url 'blog:tag_posts' tag.slug %}" class="tag" style="border-radius: 100px; padding: 8px 16px; font-weight: 500;">{{ tag.name }}</a>
+                        <a href="{% url 'blog:tag_posts' tag.slug %}" class="tag">{{ tag.name }}</a>
                         {% endfor %}
                     </div>
                     {% else %}
-                    <p class="text-muted">No tags yet</p>
+                    <p class="text-muted">No tags yet.</p>
                     {% endif %}
                 </div>
             </div>
+
+            {% if not user.is_authenticated %}
+            <div class="m3-card">
+                <div class="m3-card-content">
+                    <h3>New here?</h3>
+                    <p class="text-muted" style="font-size: 0.92rem; margin-bottom: 18px;">Create a free account to join the conversation, follow topics, and connect with the community.</p>
+                    <a href="{% url 'account_signup' %}" class="m3-button m3-button-filled" style="width: 100%;">Create account</a>
+                </div>
+            </div>
+            {% endif %}
         </aside>
     </div>
 </div>
-
-<style>
-/* Base Layouts generated for new UI */
-.layout-grid {
-    display: grid; 
-    grid-template-columns: 1fr 300px; 
-    gap: 40px;
-}
-.post-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 24px;
-}
-
-/* Enhancing Hover Effects */
-.post-card:hover .card-img-zoom {
-    transform: scale(1.05);
-}
-.featured-card:hover .card-img-zoom {
-    transform: scale(1.03);
-}
-.post-card:hover .post-title {
-    color: var(--md-sys-color-primary);
-}
-.category-link:hover {
-    background-color: var(--md-sys-color-surface-variant);
-    transform: translateX(4px);
-}
-
-/* Featured Scrollbar Hidden */
-.featured-carousel::-webkit-scrollbar {
-    display: none;
-}
-.featured-carousel {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
-}
-    
-@media (max-width: 1024px) {
-    .layout-grid {
-        gap: 32px;
-    }
-}
-@media (max-width: 900px) {
-    .layout-grid {
-        grid-template-columns: 1fr;
-    }
-    .post-grid {
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    }
-    .sidebar {
-        order: 2; /* Move sidebar below posts */
-    }
-}
-</style>
 {% endblock %}

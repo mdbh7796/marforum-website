@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ post.title }} - Blog Directory{% endblock %}
+{% block title %}{{ post.title }} — MARForum{% endblock %}
 
 {% block content %}
 <div class="container">
     <article>
         <!-- Post Header -->
-        <header style="margin-bottom: 48px;">
-            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <header class="article-header reveal">
+            <div class="tag-list" style="margin-bottom: 14px;">
                 {% if post.category %}
                 <a href="{% url 'blog:category_posts' post.category.slug %}" class="tag">{{ post.category.name }}</a>
                 {% endif %}
@@ -15,117 +15,122 @@
                 <a href="{% url 'blog:tag_posts' tag.slug %}" class="tag">{{ tag.name }}</a>
                 {% endfor %}
             </div>
-            
-            <h1 style="font-size: 2.5rem; margin-bottom: 16px; line-height: 1.2;">{{ post.title }}</h1>
-            
-            <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
-                <a href="{% url 'blog:user_posts' post.author.username %}" style="color: var(--md-sys-color-on-surface); text-decoration: none; display: flex; align-items: center; gap: 12px;">
+
+            <h1>{{ post.title }}</h1>
+
+            <div class="article-meta">
+                <a href="{% url 'blog:user_posts' post.author.username %}" class="author-chip" style="color: inherit; text-decoration: none; gap: 12px;">
                     {% if post.author.profile_picture %}
-                    <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                    <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" class="avatar avatar-lg">
                     {% else %}
-                    <div style="width: 48px; height: 48px; border-radius: 50%; background-color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">{{ post.author.username.0|upper }}</div>
+                    <span class="avatar avatar-lg" aria-hidden="true">{{ post.author.username.0|upper }}</span>
                     {% endif %}
                     <div>
-                        <div style="font-weight: 600;">{{ post.author.get_full_name|default:post.author.username }}</div>
-                        <div class="text-muted" style="font-size: 0.875rem;">@{{ post.author.username }}</div>
+                        <div class="author-name" style="font-size: 0.98rem;">{{ post.author.get_full_name|default:post.author.username }}</div>
+                        <div class="author-date">@{{ post.author.username }}</div>
                     </div>
                 </a>
-                
-                <div class="text-muted">
+
+                <div class="article-meta-group">
                     <span>{{ post.created_at|date:"F d, Y" }}</span>
-                    <span style="margin: 0 8px;">•</span>
+                    <span aria-hidden="true">•</span>
                     <span>{{ post.view_count }} views</span>
-                    <span style="margin: 0 8px;">•</span>
+                    <span aria-hidden="true">•</span>
                     <span>{{ post.comment_count }} comments</span>
                 </div>
-                
+
                 {% if user == post.author or user.is_moderator_role or user.is_superuser %}
-                <div style="display: flex; gap: 8px; margin-left: auto;">
-                    <a href="{% url 'blog:post_edit' post.slug %}" class="m3-button m3-button-outlined">Edit</a>
+                <div style="margin-left: auto;">
+                    <a href="{% url 'blog:post_edit' post.slug %}" class="m3-button m3-button-outlined m3-button-sm">Edit post</a>
                 </div>
                 {% endif %}
             </div>
         </header>
-        
+
         <!-- Featured Image -->
         {% if post.featured_image %}
-        <div style="margin-bottom: 48px; border-radius: var(--md-sys-shape-corner-extra-large); overflow: hidden;">
-            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 100%; max-height: 500px; object-fit: cover;">
+        <div class="featured-hero-image reveal">
+            <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
         </div>
         {% endif %}
-        
+
         <!-- Post Content -->
-        <div style="display: grid; grid-template-columns: 1fr 280px; gap: 48px;">
-            <div class="markdown-content">
+        <div class="article-layout">
+            <div class="article-body markdown-content">
                 {{ rendered_content|safe }}
             </div>
-            
+
             <!-- Sidebar -->
             <aside>
-                <div class="m3-card sticky-sidebar" style="position: sticky; top: 100px;">
+                <div class="m3-card sticky-sidebar">
                     <div class="m3-card-content">
-                        <h4 style="margin-bottom: 16px;">About the Author</h4>
+                        <h4 style="margin-bottom: 18px;">About the author</h4>
                         <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
                             {% if post.author.profile_picture %}
-                            <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover;">
+                            <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" class="avatar" style="width: 54px; height: 54px; font-size: 1.35rem;">
                             {% else %}
-                            <div style="width: 56px; height: 56px; border-radius: 50%; background-color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">{{ post.author.username.0|upper }}</div>
+                            <span class="avatar" style="width: 54px; height: 54px; font-size: 1.35rem;" aria-hidden="true">{{ post.author.username.0|upper }}</span>
                             {% endif %}
                             <div>
-                                <div style="font-weight: 600;">{{ post.author.get_full_name|default:post.author.username }}</div>
-                                <div class="text-muted" style="font-size: 0.875rem;">{{ post.author.role|title }}</div>
+                                <div class="author-name" style="font-size: 0.98rem;">{{ post.author.get_full_name|default:post.author.username }}</div>
+                                <div class="author-date">{{ post.author.role|title }}</div>
                             </div>
                         </div>
                         {% if post.author.bio %}
-                        <p class="text-muted" style="font-size: 0.875rem;">{{ post.author.bio|truncatewords:30 }}</p>
+                        <p class="text-muted" style="font-size: 0.88rem;">{{ post.author.bio|truncatewords:30 }}</p>
                         {% endif %}
-                        <a href="{% url 'blog:user_posts' post.author.username %}" class="m3-button m3-button-outlined mt-2" style="width: 100%;">View All Posts</a>
+                        <a href="{% url 'blog:user_posts' post.author.username %}" class="m3-button m3-button-outlined m3-button-sm mt-2" style="width: 100%;">View all posts</a>
                     </div>
                 </div>
             </aside>
         </div>
-        
+
         <!-- Related Posts -->
         {% if related_posts %}
         <section style="margin-top: 64px;">
-            <h2 class="mb-3">Related Posts</h2>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+            <div class="section-head">
+                <h2>Related posts</h2>
+            </div>
+            <div class="post-grid">
                 {% for related in related_posts %}
-                <a href="{{ related.get_absolute_url }}" style="text-decoration: none;">
-                    <div class="m3-card">
+                <a href="{{ related.get_absolute_url }}" class="m3-card post-card" style="text-decoration: none; color: inherit;">
+                    <div class="post-media" style="height: 170px;">
                         {% if related.featured_image %}
-                        <img src="{{ related.featured_image.url }}" alt="{{ related.title }}" class="m3-card-media">
+                        <img src="{{ related.featured_image.url }}" alt="{{ related.title }}">
                         {% else %}
-                        <div class="m3-card-media" style="background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-secondary));"></div>
+                        <span class="post-media-fallback"></span>
                         {% endif %}
-                        <div class="m3-card-content">
-                            <h3 style="font-size: 1rem; color: var(--md-sys-color-on-surface);">{{ related.title }}</h3>
-                            <p class="text-muted mt-1" style="font-size: 0.875rem;">{{ related.created_at|date:"M d, Y" }}</p>
-                        </div>
+                    </div>
+                    <div class="m3-card-content">
+                        <h3 class="post-title" style="font-size: 1rem;">{{ related.title }}</h3>
+                        <p class="author-date mt-1">{{ related.created_at|date:"M d, Y" }}</p>
                     </div>
                 </a>
                 {% endfor %}
             </div>
         </section>
         {% endif %}
-        
+
         <!-- Comments Section -->
-        <section style="margin-top: 64px;">
-            <h2 class="mb-3">Comments ({{ post.comment_count }})</h2>
-            
+        <section class="comments-section">
+            <div class="section-head">
+                <h2>Comments <span class="text-muted" style="font-size: 0.9rem; font-weight: 500;">({{ post.comment_count }})</span></h2>
+            </div>
+
             <!-- Comment Form -->
             {% if user.is_authenticated %}
             <div class="m3-card mb-4">
                 <div class="m3-card-content">
-                    <h4 style="margin-bottom: 16px;">Leave a Comment</h4>
+                    <h4 style="margin-bottom: 14px;">Leave a comment</h4>
                     <form method="post" action="{% url 'blog:post_detail' post.slug %}">
                         {% csrf_token %}
                         <div class="form-group">
-                            <textarea name="content" class="form-control" rows="4" placeholder="Write your comment..." required></textarea>
+                            <label class="sr-only" for="comment-content">Comment</label>
+                            <textarea id="comment-content" name="content" class="form-control" rows="4" placeholder="Write your comment…" required></textarea>
                         </div>
-                        <button type="submit" class="m3-button m3-button-filled">Submit Comment</button>
+                        <button type="submit" class="m3-button m3-button-filled">Submit comment</button>
                     </form>
-                    <p class="text-muted mt-2" style="font-size: 0.875rem;">Your comment will be visible after moderation.</p>
+                    <p class="text-muted mt-2" style="font-size: 0.84rem;">Your comment will be visible after moderation.</p>
                 </div>
             </div>
             {% else %}
@@ -135,17 +140,17 @@
                 </div>
             </div>
             {% endif %}
-            
+
             <!-- Comments List -->
             <div class="comments-list">
                 {% if approved_comments %}
                 {% for comment in approved_comments %}
                 <div class="comment {% if comment.parent %}comment-reply{% endif %}">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                    <div class="comment-head">
                         {% if comment.author.profile_picture %}
-                        <img src="{{ comment.author.profile_picture.url }}" alt="{{ comment.author.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        <img src="{{ comment.author.profile_picture.url }}" alt="{{ comment.author.username }}" class="avatar" style="width: 40px; height: 40px; font-size: 1rem;">
                         {% else %}
-                        <div style="width: 40px; height: 40px; border-radius: 50%; background-color: var(--md-sys-color-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem;">{{ comment.author.username.0|upper }}</div>
+                        <span class="avatar" style="width: 40px; height: 40px; font-size: 1rem;" aria-hidden="true">{{ comment.author.username.0|upper }}</span>
                         {% endif %}
                         <div>
                             <span class="comment-author">{{ comment.author.username }}</span>
@@ -153,41 +158,41 @@
                         </div>
                     </div>
                     <p>{{ comment.content }}</p>
-                    <div style="display: flex; gap: 16px; margin-top: 12px;">
+                    <div class="comment-actions">
                         {% if user.is_authenticated %}
-                        <button class="reply-btn" style="background: none; border: none; color: var(--md-sys-color-primary); cursor: pointer; font-size: 0.875rem;">Reply</button>
+                        <button type="button" class="reply-btn">Reply</button>
                         {% endif %}
                         {% if user.can_moderate or user == comment.author %}
                         <form method="post" action="{% url 'blog:delete_comment' comment.pk %}" style="display: inline;">
                             {% csrf_token %}
-                            <button type="submit" style="background: none; border: none; color: var(--md-sys-color-error); cursor: pointer; font-size: 0.875rem;">Delete</button>
+                            <button type="submit" class="link-button link-danger">Delete</button>
                         </form>
                         {% endif %}
                     </div>
-                    
+
                     <!-- Reply Form -->
                     {% if user.is_authenticated %}
                     <form method="post" action="{% url 'blog:post_detail' post.slug %}" class="reply-form mt-2" style="display: none;">
                         {% csrf_token %}
                         <input type="hidden" name="parent_id" value="{{ comment.pk }}">
-                        <textarea name="content" class="form-control" rows="2" placeholder="Write a reply..." required></textarea>
+                        <textarea name="content" class="form-control" rows="2" placeholder="Write a reply…" required></textarea>
                         <div style="display: flex; gap: 8px; margin-top: 8px;">
-                            <button type="submit" class="m3-button m3-button-filled" style="padding: 8px 16px;">Reply</button>
-                            <button type="button" class="cancel-reply m3-button m3-button-outlined" style="padding: 8px 16px;">Cancel</button>
+                            <button type="submit" class="m3-button m3-button-filled m3-button-sm">Reply</button>
+                            <button type="button" class="cancel-reply m3-button m3-button-outlined m3-button-sm">Cancel</button>
                         </div>
                     </form>
                     {% endif %}
-                    
+
                     <!-- Nested Replies -->
                     {% if comment.approved_replies %}
-                    <div class="nested-replies" style="margin-top: 16px; margin-left: 24px;">
+                    <div class="nested-replies">
                         {% for reply in comment.approved_replies %}
-                        <div class="comment" style="background-color: var(--md-sys-color-surface);">
-                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                        <div class="comment" style="background: var(--color-surface);">
+                            <div class="comment-head">
                                 {% if reply.author.profile_picture %}
-                                <img src="{{ reply.author.profile_picture.url }}" alt="{{ reply.author.username }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                                <img src="{{ reply.author.profile_picture.url }}" alt="{{ reply.author.username }}" class="avatar" style="width: 32px; height: 32px; font-size: 0.85rem;">
                                 {% else %}
-                                <div style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--md-sys-color-secondary); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.875rem;">{{ reply.author.username.0|upper }}</div>
+                                <span class="avatar" style="width: 32px; height: 32px; font-size: 0.85rem; background: var(--color-secondary);" aria-hidden="true">{{ reply.author.username.0|upper }}</span>
                                 {% endif %}
                                 <div>
                                     <span class="comment-author">{{ reply.author.username }}</span>
@@ -208,32 +213,4 @@
         </section>
     </article>
 </div>
-
-<script>
-document.querySelectorAll('.reply-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        const comment = this.closest('.comment');
-        const replyForm = comment.querySelector('.reply-form');
-        replyForm.style.display = 'block';
-    });
-});
-
-document.querySelectorAll('.cancel-reply').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-        const replyForm = this.closest('.reply-form');
-        replyForm.style.display = 'none';
-    });
-});
-</script>
-
-<style>
-@media (max-width: 900px) {
-    .container > article > div[style*="grid-template-columns"] {
-        grid-template-columns: 1fr !important;
-    }
-    .sticky-sidebar {
-        position: static !important;
-    }
-}
-</style>
 {% endblock %}
