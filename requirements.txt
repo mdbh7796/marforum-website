@@ -1,41 +1,54 @@
-# Django Core
-Django>=5.0,<5.3
-dj-database-url>=2.1.0
+# Production dependencies — pinned for reproducible builds.
+# Local-only tooling lives in requirements-dev.txt.
 
-# Database & Auth
-django-allauth>=0.65.0
-django-allauth[socialaccount]>=0.65.0
+# Django core
+Django==5.2.20
+asgiref==3.13.0
+sqlparse==0.6.1
+dj-database-url==3.1.2
+python-dotenv==1.2.4
 
-# Media & Storage
-Pillow>=10.0.0
+# Authentication
+django-allauth==65.23.1
+PyJWT==2.15.1
+oauthlib==4.0.1
+requests==2.34.2
+cryptography==51.0.1
+cffi==2.1.1
+pycparser==3.12
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+urllib3==2.8.0
 
-# Content Rendering
-markdownify>=0.14.0
-markdown>=3.5.0
-bleach>=6.0.0
+# Content rendering
+Markdown==3.11.4
+bleach==6.4.0
+webencodings==0.6.1
+beautifulsoup4==4.15.0
+soupsieve==4.1.4
 
-# Tagging
-django-taggit>=5.0.0
-django-autocomplete-light>=3.12.1
+# Tagging, trees, autocomplete
+django-taggit==7.0.0
+django-mptt==0.22.0
+django-autocomplete-light==5.0.0
+django-js-asset==5.0.0
 
-# Comments (Threaded)
-django-mptt>=0.16.0
+# Media & object storage
+pillow==13.0.0
+django-storages==1.14.6
+boto3==1.44.23
+botocore==1.44.23
+s3transfer==0.19.3
+jmespath==1.1.0
+python-dateutil==2.9.0.post0
+six==1.17.0
 
-# HTMX
-django-htmx>=1.18.0
+# Server & static files
+gunicorn==27.0.1
+whitenoise==6.12.0
+psycopg2-binary==2.9.13
 
-# Production Server
-gunicorn>=22.0.0
-whitenoise>=6.6.0
-
-# Environment Variables
-python-dotenv>=1.0.0
-
-# Django Debug Toolbar (Dev only)
-django-debug-toolbar>=4.3.0
-
-# Optional: Django REST Framework (if you want an API later)
-djangorestframework>=3.14.0
-
-# Database Production Driver
-psycopg2-binary>=2.9.9
+# Misc
+packaging==26.4
+typing_extensions==4.16.0
